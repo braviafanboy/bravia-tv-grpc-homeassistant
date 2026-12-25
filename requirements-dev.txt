@@ -18,7 +18,7 @@ pytest-cov
 
 # Type checking (`mypy`, configured in pyproject.toml). Pinned so a new release
 # cannot turn CI red with no code change; Dependabot proposes bumps.
-mypy==2.4.1
+mypy==2.5.0
 
 # Regenerating grpc/bravia_control_pb2*.py needs grpcio-tools, which lives in
 # requirements-proto.txt: its pin caps protobuf below what current Home
