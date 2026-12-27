@@ -1,6 +1,9 @@
 {
   "domain": "bravia_tv_grpc",
   "name": "Bravia TV (gRPC)",
+  "categories": [
+    "media_entertainment.tv_streaming"
+  ],
   "codeowners": [
     "@braviafanboy"
   ],
