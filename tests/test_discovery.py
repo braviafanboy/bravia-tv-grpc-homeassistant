@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 
 from homeassistant.core import HomeAssistant  # noqa: E402
 

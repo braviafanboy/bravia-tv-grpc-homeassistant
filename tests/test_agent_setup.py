@@ -12,7 +12,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 
 from homeassistant.core import HomeAssistant  # noqa: E402
 
@@ -45,7 +45,7 @@ def _enable(enable_custom_integrations):
 
 
 def _setup(hass: HomeAssistant, *, token: str | None, options=None):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     data = {"host": "tv.local"}
     if token:

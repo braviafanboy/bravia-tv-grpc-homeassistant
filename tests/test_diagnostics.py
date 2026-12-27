@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 
 from fake_tv import CREDS, FakeTv  # noqa: E402
 from homeassistant.core import HomeAssistant  # noqa: E402
@@ -33,7 +33,7 @@ def _enable(enable_custom_integrations):
 
 
 async def _coordinator(hass: HomeAssistant):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(
         domain=DOMAIN,

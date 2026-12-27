@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.exceptions import (  # noqa: E402
@@ -29,7 +29,7 @@ def _enable(enable_custom_integrations):
 
 def _tv(hass: HomeAssistant, uid: str):
     """A stand-in coordinator stored like async_setup_entry does, with its device."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(domain=DOMAIN, unique_id=uid)
     entry.add_to_hass(hass)

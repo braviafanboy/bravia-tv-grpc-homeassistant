@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.exceptions import HomeAssistantError  # noqa: E402
@@ -82,7 +82,7 @@ def _client() -> MagicMock:
 
 
 def _entry(hass: HomeAssistant, options=None, **extra):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(
         domain=DOMAIN,
@@ -1226,8 +1226,8 @@ async def test_rest_sync_forgets_key_when_option_cleared(hass: HomeAssistant):
 async def test_picture_refresh_on_grpc_picture_set_changes(hass: HomeAssistant):
     from datetime import timedelta
 
+    from ha_harness import async_fire_time_changed
     from homeassistant.util import dt as dt_util
-    from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
     entry = _entry(hass, **{CONF_AGENT_TOKEN: "tok"})
     fakes: list[FakeAgent] = []
@@ -1279,8 +1279,8 @@ async def test_picture_refresh_on_grpc_picture_set_changes(hass: HomeAssistant):
 async def test_picture_refresh_off_when_option_disabled(hass: HomeAssistant):
     from datetime import timedelta
 
+    from ha_harness import async_fire_time_changed
     from homeassistant.util import dt as dt_util
-    from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
     entry = _entry(
         hass, options={"picture_event_refresh": False}, **{CONF_AGENT_TOKEN: "tok"}
@@ -1430,9 +1430,9 @@ async def test_unreachable_ip_control_repair_without_further_updates(
     answers again."""
     from datetime import timedelta
 
+    from ha_harness import async_fire_time_changed
     from homeassistant.helpers import issue_registry as ir
     from homeassistant.util import dt as dt_util
-    from pytest_homeassistant_custom_component.common import async_fire_time_changed
 
     entry = _entry(hass, **{CONF_AGENT_TOKEN: "tok"})
     fakes: list[FakeAgent] = []

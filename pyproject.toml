@@ -2,6 +2,12 @@
 # Home Assistant tests use pytest-asyncio in auto mode (the `hass` fixture is
 # async). Harmless for the pure-decoder tests, which are synchronous.
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+# Home Assistant's test package asks for this: Home Assistant has to install
+# its httpx alias before respx is imported, and respx's own pytest plugin
+# would import it first. From Home Assistant 2027.1 the test package does not
+# load without it.
+addopts = "-p no:respx"
 markers = ["agent_probe: let the coordinator probe for the BRAVIA agent"]
 # Put the repo root on sys.path so the HA tests can `import custom_components…`
 # regardless of how pytest is launched (the `pytest` console script does not add

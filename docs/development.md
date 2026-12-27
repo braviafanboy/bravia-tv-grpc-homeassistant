@@ -62,15 +62,16 @@ tools/test_env.sh venv
 This builds two environments with [uv](https://docs.astral.sh/uv/), on the
 Python version in `.python-version` (the only one Home Assistant supports):
 
-- `.venv-latest`: the newest Home Assistant that has a test package, plus the
-  linter. All four checks below run from it.
+- `.venv-latest`: the newest Home Assistant release, plus the linter. All
+  four checks below run from it.
 - `.venv-minimum`: the oldest supported release (`hacs.json`). Run the suite
   in it too before a pull request; CI does.
 
-Run it again to rebuild them, for example to pick up a new test package.
+Run it again to rebuild them, for example to pick up a new Home Assistant
+release.
 uv downloads its own Python, so an upgrade of the system's Python does not
-break the environments. The pure wire-decode tests run on any Python, with
-just `pytest` and `cryptography` installed.
+break the environments. The pure tests run on any Python, with just `pytest`,
+`cryptography` and `aiohttp` installed.
 
 Home Assistant installs an integration's requirements under its own package
 constraints, so a real install gets the library versions that Home Assistant
@@ -90,9 +91,8 @@ the integration's own code fails the test too.
 - `tools/pair_and_enumerate.py` drives the Sony sign-in and gRPC schema
   enumeration outside Home Assistant. It is the starting point for adding a
   new model.
-- `tools/import_smoke.py` imports every module of the integration against
-  the installed Home Assistant. CI runs it on the newest Home Assistant
-  release, which the test package trails by a few weeks.
+- `tools/test_env.sh` builds the environments the checks run in, locally
+  and in CI (see Setup).
 - `tools/ha_stub_harness.py` runs the real coordinator and entities against
   a TV without Home Assistant, on stand-ins for the Home Assistant modules the
   integration imports. It covers the local gRPC channel: handshake, schema,
@@ -189,7 +189,7 @@ Tests live in `tests/` in two tiers:
   capability schema reader and the agent and cloud clients' pure parts, with
   no Home Assistant and no network. They run on any Python through a
   synthetic package set up in `conftest.py`.
-- **Home Assistant tests** use `pytest-homeassistant-custom-component` and
+- **Home Assistant tests** use Home Assistant's test package and
   cover setup, unload and removal against a fake TV, the offline and
   reconnect paths, the config, options and reauth flows, the coordinator, the
   agent link and its trust rules, diagnostics, the actions, and the entities.
@@ -197,8 +197,13 @@ Tests live in `tests/` in two tiers:
   gRPC client against a fake TV server (`tests/fake_tv_server.py`),
   `test_stub_harness.py` runs `tools/ha_stub_harness.py` against the same
   server as a separate process, and `test_agent_tls.py` runs the agent client
-  against a TLS server. They are `importorskip`-guarded, so without the
-  plugin they skip and the pure tests still run.
+  against a TLS server. The helpers come through `tests/ha_harness.py`: on
+  the newest release from Home Assistant's own `pytest-homeassistant`, on
+  the oldest supported one from `pytest-homeassistant-custom-component`
+  (Home Assistant publishes its own only from 2026.11). The files are
+  `importorskip`-guarded on that module, so without Home Assistant they skip
+  and the pure tests still run. With Home Assistant installed but no test
+  package the run fails instead of skipping.
 
 ```sh
 source .venv-latest/bin/activate
@@ -213,10 +218,13 @@ CI (`.github/workflows/validate.yml`) runs, on every push and pull request:
 
 - Ruff, Hassfest (manifest, strings and services validation) and HACS
   validation;
-- the tests on the oldest supported and the newest testable Home Assistant,
+- the tests on the oldest supported and the newest Home Assistant release,
   each with the library versions that Home Assistant release installs, with
   a coverage floor, and the type check;
-- an import of every module on the newest Home Assistant release;
+- the tests on the next Home Assistant release while it is in beta. This
+  job is allowed to fail: it is an early warning, and a beta can be broken
+  on Home Assistant's side. `tools/test_env.sh venv beta` builds the same
+  environment locally (`.venv-beta`);
 - a check that every commit uses a GitHub no-reply address.
 
 Hassfest is not part of `pytest`: run it locally before a release with

@@ -128,9 +128,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The oldest supported HA, and the newest that has a test package
-        # (the "newest-ha" job below covers the releases after that one).
-        # tools/test_env.sh holds the pins and says how each is installed.
+        # The oldest supported HA and the newest release, each with the
+        # test package made for it. tools/test_env.sh holds the pins and
+        # says how each is installed.
         ha: [minimum, latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -157,13 +157,16 @@ jobs:
         if: matrix.ha == 'latest'
         run: mypy
 
-  # The test package trails Home Assistant's newest release, so the suite
-  # cannot run there yet. Importing every module of the integration on it
-  # still catches an API that was removed, weeks before the tests could.
-  newest-ha:
-    name: Imports on the newest Home Assistant
+  # The next Home Assistant release, while it is in beta (about a week each
+  # month): a removed or deprecated API shows here before the release reaches
+  # anyone. A beta can also be broken by Home Assistant itself, so this job
+  # warns and does not fail the run. With no beta out there is nothing to
+  # test that the "latest" job has not: the job says so and stops.
+  beta:
+    name: Tests (beta HA)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -171,7 +174,22 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: .python-version
-      - name: Install it and the requirements under its package constraints
-        run: bash tools/test_env.sh install newest
-      - name: Import every module
-        run: python tools/import_smoke.py
+      - name: Install the newest Home Assistant, betas included
+        id: ha
+        run: |
+          bash tools/test_env.sh install beta
+          python -c '
+          from importlib.metadata import version
+          from packaging.version import Version
+          ha = Version(version("homeassistant"))
+          print(f"version={ha}")
+          print(f"beta={str(ha.is_prerelease).lower()}")
+          ' >> "$GITHUB_OUTPUT"
+      - name: No beta is out
+        if: steps.ha.outputs.beta != 'true'
+        env:
+          HA_VERSION: ${{ steps.ha.outputs.version }}
+        run: echo "::notice::No Home Assistant beta is out. The newest release is $HA_VERSION, which the latest tests job covers."
+      - name: Run the tests on Home Assistant ${{ steps.ha.outputs.version }}
+        if: steps.ha.outputs.beta == 'true'
+        run: pytest tests/ -q --timeout=300

@@ -6,7 +6,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.helpers.update_coordinator import UpdateFailed  # noqa: E402
@@ -31,7 +31,7 @@ def _client() -> MagicMock:
 
 
 async def test_seed_and_delta(hass: HomeAssistant) -> None:
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(domain=DOMAIN, unique_id="dev", data={"host": "x"})
     entry.add_to_hass(hass)
@@ -49,7 +49,7 @@ async def test_seed_and_delta(hass: HomeAssistant) -> None:
 
 
 async def test_device_name_prefers_friendly_name(hass: HomeAssistant) -> None:
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(
         domain=DOMAIN, unique_id="dev", title="Bravia TV (x)", data={"host": "x"}
@@ -69,7 +69,7 @@ async def test_device_name_prefers_friendly_name(hass: HomeAssistant) -> None:
 
 
 async def test_availability_toggles(hass: HomeAssistant) -> None:
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(domain=DOMAIN, unique_id="dev", data={"host": "x"})
     entry.add_to_hass(hass)
@@ -89,8 +89,8 @@ async def test_availability_toggles(hass: HomeAssistant) -> None:
 
 async def test_set_field_raises_on_rejection(hass: HomeAssistant) -> None:
     """A rejected write surfaces to the user (and does not apply the value)."""
+    from ha_harness import MockConfigEntry
     from homeassistant.exceptions import HomeAssistantError
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
 
     entry = MockConfigEntry(domain=DOMAIN, unique_id="dev", data={"host": "x"})
     entry.add_to_hass(hass)
@@ -111,7 +111,7 @@ async def test_set_field_raises_on_rejection(hass: HomeAssistant) -> None:
 
 
 async def test_firmware_available_sets_pending_flag(hass: HomeAssistant) -> None:
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(domain=DOMAIN, unique_id="dev", data={"host": "x"})
     entry.add_to_hass(hass)

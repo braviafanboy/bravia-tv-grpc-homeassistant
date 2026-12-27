@@ -16,7 +16,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 
 from fake_tv import CAPS_TEXT, CLOUD_DEVICE, CLOUD_STATES, CREDS, FakeTv  # noqa: E402
 from homeassistant.config_entries import ConfigEntryState  # noqa: E402
@@ -56,7 +56,7 @@ def _enable(enable_custom_integrations):
 
 
 def _entry(hass: HomeAssistant, unique_id: str = "dev", host: str = "192.0.2.1"):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(
         domain=DOMAIN,

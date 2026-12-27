@@ -6,16 +6,18 @@ grpcio>=1.74.0
 protobuf>=6.31.1
 aiohttp>=3.9.0
 
-# Unit tests (tests/). pytest + cryptography run the pure wire-decode tests on
-# any Python; pytest-homeassistant-custom-component pulls Home Assistant and
-# runs the config-flow/coordinator tests. Install through tools/test_env.sh
-# (locally and in CI): it puts everything under Home Assistant's package
-# constraints and holds the pin for the minimum Home Assistant.
+# Unit tests (tests/). pytest, cryptography and aiohttp (above) run the pure
+# tests on any Python. The config-flow/coordinator tests need Home Assistant
+# and its test package, which are not listed here: tools/test_env.sh (locally
+# and in CI) picks the test package for the Home Assistant being tested, and
+# installs it and this file under that Home Assistant's package constraints.
 pytest>=8.0.0
 cryptography>=42.0.0
-pytest-homeassistant-custom-component
-# Coverage for the CI floor (--cov-fail-under in the workflow).
+# Coverage for the CI floor (--cov-fail-under in the workflow), and the
+# per-test time limit (--timeout). Home Assistant's test package brings
+# neither.
 pytest-cov
+pytest-timeout
 
 # Type checking (`mypy`, configured in pyproject.toml). Pinned so a new release
 # cannot turn CI red with no code change; Dependabot proposes bumps.

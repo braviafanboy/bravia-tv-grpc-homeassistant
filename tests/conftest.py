@@ -32,6 +32,12 @@ import pytest  # noqa: E402
 # touch the integration package then step aside.
 _HAS_HA = importlib.util.find_spec("homeassistant") is not None
 
+if _HAS_HA:
+    # With Home Assistant installed its test package has to be there too.
+    # Without it every Home Assistant test file would skip (see ha_harness),
+    # and a run that left most of the suite out would still pass.
+    import ha_harness  # noqa: F401
+
 # Loggers on which Home Assistant reports that an integration uses a
 # deprecated or incorrect API, and the wordings it uses.
 _HA_REPORT_MARKERS = (

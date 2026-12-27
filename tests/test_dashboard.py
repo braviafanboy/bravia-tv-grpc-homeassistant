@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.core_config import async_process_ha_core_config  # noqa: E402
@@ -44,7 +44,7 @@ async def _internal_url(hass: HomeAssistant):
 
 
 def _coordinator(hass: HomeAssistant, result=None) -> BraviaTvCoordinator:
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(
         domain=DOMAIN, unique_id="dev", data={"host": "tv", "agent_token": "t"}
@@ -409,8 +409,8 @@ async def test_action_targets_the_tv_device(hass: HomeAssistant, _internal_url):
 
 
 async def test_action_without_a_tv(hass: HomeAssistant, _internal_url):
+    from ha_harness import MockConfigEntry
     from homeassistant.helpers import device_registry as dr
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
 
     c, _ = await _register_tv(hass, {"state": "shown"})
     other = MockConfigEntry(domain="other")

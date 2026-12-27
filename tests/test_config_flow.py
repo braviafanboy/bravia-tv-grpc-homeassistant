@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 
 from homeassistant import config_entries  # noqa: E402
 from homeassistant.core import HomeAssistant  # noqa: E402
@@ -131,7 +131,7 @@ async def test_user_flow_soundbar_ip_rejected(hass: HomeAssistant) -> None:
 
 
 async def test_duplicate_aborts(hass: HomeAssistant) -> None:
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     MockConfigEntry(domain=DOMAIN, unique_id="dev-123", data={}).add_to_hass(hass)
     result = await hass.config_entries.flow.async_init(
@@ -244,7 +244,7 @@ _TV_UID = "0a1b2c3d4e5f60718293a4b5c6d7e8f901234567"
 
 
 def _configured_tv(hass: HomeAssistant, **kwargs):
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     from custom_components.bravia_tv_grpc.const import CONF_DEVICE_UNIQUE_ID
 
@@ -356,7 +356,7 @@ async def test_zeroconf_knows_a_tv_stored_with_the_beginning_of_its_id(
     after a rename. And another TV whose id begins differently is not it."""
     from unittest.mock import MagicMock
 
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     from custom_components.bravia_tv_grpc.const import CONF_DEVICE_UNIQUE_ID
 
@@ -439,7 +439,7 @@ async def test_user_flow_resolves_the_beginning_of_a_long_named_tvs_id(
 
 
 async def test_options_flow_sets_manual_port(hass: HomeAssistant) -> None:
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(
         domain=DOMAIN, unique_id="dev-123", data={"host": "1.2.3.4"}
@@ -456,7 +456,7 @@ async def test_options_flow_sets_manual_port(hass: HomeAssistant) -> None:
 
 
 async def test_options_flow_stores_every_option(hass: HomeAssistant) -> None:
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(
         domain=DOMAIN, unique_id="dev-123", data={"host": "1.2.3.4"}
@@ -493,7 +493,7 @@ async def test_options_flow_refuses_a_manifest_url_that_is_not_one(
     hass: HomeAssistant,
 ) -> None:
     """The agent is told to download and install what this address names."""
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(
         domain=DOMAIN, unique_id="dev-123", data={"host": "1.2.3.4"}

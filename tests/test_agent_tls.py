@@ -9,7 +9,7 @@ import ssl
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 x509 = pytest.importorskip("cryptography.x509")
 
 import aiohttp  # noqa: E402

@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 
 from homeassistant.core import HomeAssistant  # noqa: E402
 from homeassistant.exceptions import ServiceValidationError  # noqa: E402
@@ -66,7 +66,7 @@ def test_diff():
 def _coordinator(hass: HomeAssistant) -> BraviaTvCoordinator:
     from uuid import uuid4
 
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     # Unique title per coordinator: the profile folder is derived from it, so
     # this isolates each test's on-disk store in the shared test config dir.
@@ -343,7 +343,7 @@ async def test_choice_survives_a_reload_but_is_never_a_guess(hass: HomeAssistant
     which the Restore button would then write). The user's own choice is kept
     across a reload of the entry."""
     from fake_tv import CREDS, FakeTv
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     from custom_components.bravia_tv_grpc.grpc import credentials as cred
 

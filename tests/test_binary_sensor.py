@@ -12,7 +12,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-pytest.importorskip("pytest_homeassistant_custom_component")
+pytest.importorskip("ha_harness")
 
 from homeassistant.core import HomeAssistant  # noqa: E402
 
@@ -33,7 +33,7 @@ def _enable(enable_custom_integrations):
 
 
 async def _sensor(hass: HomeAssistant) -> BraviaTvHdmiDeviceSensor:
-    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from ha_harness import MockConfigEntry
 
     entry = MockConfigEntry(domain=DOMAIN, unique_id="dev", data={"host": "x"})
     entry.add_to_hass(hass)
