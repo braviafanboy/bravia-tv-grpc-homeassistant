@@ -43,7 +43,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util import slugify
 
 from . import dashboard as dashboards
-from . import picture_profiles
+from . import picture_profiles, storage
 from .bravia_tv_client import (
     BraviaTvAuthError,
     BraviaTvConnectionError,
@@ -551,7 +551,7 @@ class BraviaTvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             return
         if self._cache_data.get("capabilities") != text:
             self._cache_data["capabilities"] = text
-            await self._cache.async_save(self._cache_data)
+            await storage.async_save(self._cache, self._cache_data)
 
     def _schema_signature(self) -> frozenset:
         """What entity creation depends on: every path and its type."""
@@ -3018,7 +3018,7 @@ class BraviaTvCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         }
         if self._cache_data.get("cloud") != stored:
             self._cache_data["cloud"] = stored
-            await self._cache.async_save(self._cache_data)
+            await storage.async_save(self._cache, self._cache_data)
 
     async def _async_cloud_poll(self, _now: Any = None) -> None:
         """Mirror the cloud-only states from the TV's cloud snapshot."""

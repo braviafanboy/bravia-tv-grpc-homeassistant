@@ -83,8 +83,11 @@ release's test package is in the script.
 A test fails if Home Assistant logs that the integration uses a deprecated or
 incorrect API: the "Detected that custom integration 'bravia_tv_grpc' ..."
 reports, and the "... was used from bravia_tv_grpc" messages for deprecated
-constants, functions and classes. A Python `DeprecationWarning` raised from
-the integration's own code fails the test too.
+constants, functions and classes. That includes a report logged while a
+module is imported, before any test runs (`tests/test_imports.py`), which
+is when a deprecated constant in an import statement is reported. A Python
+`DeprecationWarning` raised from the integration's own code fails the test
+too.
 
 ## Tools
 

@@ -9,6 +9,7 @@ tests can exercise them without pulling in the HA-dependent parent package.
 from __future__ import annotations
 
 import importlib.util
+import logging
 from pathlib import Path
 import sys
 import types
@@ -76,18 +77,80 @@ def _isolated_config_dir(request, tmp_path):
     yield
 
 
+def _is_ha_report(record: logging.LogRecord) -> bool:
+    message = record.getMessage()
+    return (
+        record.name.startswith("homeassistant")
+        and any(marker in message for marker in _HA_REPORT_MARKERS)
+        and (
+            record.name == "homeassistant.helpers.frame"
+            or "deprecated" in message.lower()
+        )
+    )
+
+
 def _ha_reports(caplog) -> list[str]:
     return [
         record.getMessage()
         for phase in ("setup", "call", "teardown")
         for record in caplog.get_records(phase)
-        if record.name.startswith("homeassistant")
-        and any(marker in record.getMessage() for marker in _HA_REPORT_MARKERS)
-        and (
-            record.name == "homeassistant.helpers.frame"
-            or "deprecated" in record.getMessage().lower()
-        )
+        if _is_ha_report(record)
     ]
+
+
+class _ReportsWhileCollecting(logging.Handler):
+    """Keeps the reports Home Assistant logs before the first test runs.
+
+    A deprecated name that a module imports is reported once, when the module
+    is first imported. For nearly every module that is while pytest collects
+    the test files, where no test and no fixture is there to see it.
+    ``tests/test_imports.py`` fails on what is kept here."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.reports: list[str] = []
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if _is_ha_report(record):
+            self.reports.append(record.getMessage())
+
+
+_collecting = _ReportsWhileCollecting()
+if _HAS_HA:
+    logging.getLogger("homeassistant").addHandler(_collecting)
+
+
+def pytest_collection_finish(session):
+    """From here on the tests' own log capture sees the reports."""
+    logging.getLogger("homeassistant").removeHandler(_collecting)
+
+
+@pytest.fixture
+def ha_reports_while_collecting() -> list[str]:
+    """What Home Assistant reported about this integration while the test
+    files were collected, each report once."""
+    return list(dict.fromkeys(_collecting.reports))
+
+
+@pytest.fixture
+def storage_write_fails():
+    """Every write to the integration's stores fails, the way
+    ``Store.async_save`` reports it from Home Assistant 2027.1: by raising.
+    Home Assistant's own stores are left alone."""
+    from unittest.mock import patch
+
+    from homeassistant.helpers.storage import Store
+    from homeassistant.util.file import WriteError
+
+    real_save = Store.async_save
+
+    async def save(store, data):
+        if store.key.startswith("bravia_tv_grpc"):
+            raise WriteError("disk full")
+        await real_save(store, data)
+
+    with patch.object(Store, "async_save", save):
+        yield
 
 
 @pytest.fixture(autouse=True)

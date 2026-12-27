@@ -20,9 +20,6 @@ import logging
 from typing import Any
 
 from homeassistant.components.remote import (
-    ATTR_DELAY_SECS,
-    ATTR_HOLD_SECS,
-    ATTR_NUM_REPEATS,
     DEFAULT_DELAY_SECS,
     DEFAULT_HOLD_SECS,
     DEFAULT_NUM_REPEATS,
@@ -39,6 +36,14 @@ from .entity import BraviaTvEntity
 _LOGGER = logging.getLogger(__name__)
 
 _POWER = "power"
+
+# The remote.send_command arguments read here. Home Assistant 2027.1 names
+# them in an enum (RemoteServiceArgument) and deprecates its ATTR_* constants
+# for them; the enum does not exist before 2027.1. The names themselves are
+# the action's argument names, the same on every release.
+_ARG_NUM_REPEATS = "num_repeats"
+_ARG_DELAY_SECS = "delay_secs"
+_ARG_HOLD_SECS = "hold_secs"
 
 # remote.send_command name -> (gRPC path, exec value). The enum keys send their
 # advertised value strings; skip_channels takes a relative int (+1 / -1).
@@ -132,9 +137,9 @@ class BraviaTvRemote(BraviaTvEntity, RemoteEntity):
 
     async def async_send_command(self, command: Iterable[str], **kwargs: Any) -> None:
         """Send one or more remote_key commands (see _COMMANDS for names)."""
-        num_repeats = kwargs.get(ATTR_NUM_REPEATS, DEFAULT_NUM_REPEATS)
-        delay = kwargs.get(ATTR_DELAY_SECS, DEFAULT_DELAY_SECS)
-        hold = float(kwargs.get(ATTR_HOLD_SECS, DEFAULT_HOLD_SECS) or 0)
+        num_repeats = kwargs.get(_ARG_NUM_REPEATS, DEFAULT_NUM_REPEATS)
+        delay = kwargs.get(_ARG_DELAY_SECS, DEFAULT_DELAY_SECS)
+        hold = float(kwargs.get(_ARG_HOLD_SECS, DEFAULT_HOLD_SECS) or 0)
         can_hold = _REMOTE_KEY in self.coordinator.client.capabilities
         sequence = list(command) * num_repeats
         for i, cmd in enumerate(sequence):

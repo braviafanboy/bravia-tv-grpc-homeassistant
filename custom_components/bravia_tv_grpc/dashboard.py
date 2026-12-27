@@ -35,6 +35,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.storage import Store
 
+from . import storage
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -148,7 +149,7 @@ async def async_display_user(hass: HomeAssistant, *, interactive: bool = True) -
             local_only=True,
         )
         data[key] = user.id
-        await store.async_save(data)
+        await storage.async_save(store, data)
         _LOGGER.info("Created the %s user for dashboards on the TV", name)
         return user
 
@@ -203,7 +204,7 @@ async def async_open_session(
     async with _lock(hass):
         store, data = await _async_load(hass)
         data.setdefault("sessions", {})[entry_id] = session
-        await store.async_save(data)
+        await storage.async_save(store, data)
     return session
 
 
@@ -224,7 +225,7 @@ async def async_close_session(hass: HomeAssistant, entry_id: str) -> None:
         sessions = data.get("sessions") or {}
         if entry_id in sessions:
             del sessions[entry_id]
-            await store.async_save(data)
+            await storage.async_save(store, data)
 
 
 async def async_remove_display_user(hass: HomeAssistant) -> None:

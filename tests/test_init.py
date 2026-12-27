@@ -334,6 +334,21 @@ async def test_setup_and_unload_with_the_tv_on(hass: HomeAssistant) -> None:
     assert not tv.connected and tv.closed >= 1
 
 
+async def test_setup_with_a_disk_that_cannot_be_written(
+    hass: HomeAssistant, storage_write_fails
+) -> None:
+    """The stored schema only matters for a later start without the TV: not
+    being able to save it must not stop this start."""
+    entry = _entry(hass)
+    with _Setup(hass) as setup:
+        await setup.run(entry)
+        assert entry.state is ConfigEntryState.LOADED
+        coordinator = hass.data[DOMAIN][entry.entry_id]
+        assert not coordinator.offline
+        assert await schema_store(hass, entry.entry_id).async_load() is None
+        assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 @pytest.mark.parametrize(
     ("name", "expected"),
     [

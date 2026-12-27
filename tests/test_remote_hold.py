@@ -9,7 +9,6 @@ import pytest
 
 pytest.importorskip("ha_harness")
 
-from homeassistant.components.remote import ATTR_HOLD_SECS  # noqa: E402
 
 from custom_components.bravia_tv_grpc.remote import (  # noqa: E402
     _COMMANDS,
@@ -49,7 +48,7 @@ async def test_short_hold_is_press_then_release() -> None:
     with patch(
         "custom_components.bravia_tv_grpc.remote.asyncio.sleep", new=AsyncMock()
     ):
-        await remote.async_send_command(["center"], **{ATTR_HOLD_SECS: 0.3})
+        await remote.async_send_command(["center"], hold_secs=0.3)
     assert _sent(remote) == [
         ("remote_key", {"action": "press", "key": "dpad_center"}),
         ("remote_key", {"action": "release", "key": "dpad_center"}),
@@ -63,7 +62,7 @@ async def test_long_hold_is_press_only() -> None:
     with patch(
         "custom_components.bravia_tv_grpc.remote.asyncio.sleep", new=AsyncMock()
     ):
-        await remote.async_send_command(["home"], **{ATTR_HOLD_SECS: 3})
+        await remote.async_send_command(["home"], hold_secs=3)
     assert _sent(remote) == [("remote_key", {"action": "press", "key": "home"})]
 
 
@@ -73,5 +72,5 @@ async def test_hold_without_any_path_falls_back() -> None:
     with patch(
         "custom_components.bravia_tv_grpc.remote.asyncio.sleep", new=AsyncMock()
     ):
-        await remote.async_send_command(["home"], **{ATTR_HOLD_SECS: 2})
+        await remote.async_send_command(["home"], hold_secs=2)
     assert _sent(remote) == [("remote_key.d_pad", "home")]

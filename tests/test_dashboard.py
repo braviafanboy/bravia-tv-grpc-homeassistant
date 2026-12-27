@@ -165,6 +165,19 @@ async def test_sessions(hass: HomeAssistant):
     await dashboards.async_close_session(hass, "tv1")  # idempotent
 
 
+async def test_a_disk_that_cannot_be_written_stops_nothing(
+    hass: HomeAssistant, storage_write_fails
+):
+    """The display user and the session are held in memory as well: a failed
+    write costs the next start, not the dashboard being opened now."""
+    token, _ = await dashboards.async_access_token(hass)
+    assert hass.auth.async_validate_access_token(token) is not None
+    session = await dashboards.async_open_session(hass, "tv1", "full", None)
+    assert await dashboards.async_get_session(hass, "tv1") == session
+    await dashboards.async_close_session(hass, "tv1")
+    assert await dashboards.async_get_session(hass, "tv1") is None
+
+
 async def test_show_full(hass: HomeAssistant, _internal_url):
     c = _coordinator(hass, {"state": "shown"})
     await c.async_show_dashboard("lovelace/0", mode="full", position="right", size=40)
