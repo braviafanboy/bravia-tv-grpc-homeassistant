@@ -56,21 +56,28 @@ Issues and pull requests are welcome.
 ## Setup
 
 ```sh
-python3.14 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-dev.txt
+tools/test_env.sh venv
 ```
 
-This tests against the newest Home Assistant that has a test package. CI also
-runs the suite against the oldest supported release (`hacs.json`); to do the
-same locally, use a second environment and add the pinned test package from
-`.github/workflows/validate.yml` to the install. The pure wire-decode tests
-run on any Python, with just `pytest` and `cryptography` installed.
+This builds two environments with [uv](https://docs.astral.sh/uv/), on the
+Python version in `.python-version` (the only one Home Assistant supports):
+
+- `.venv-latest`: the newest Home Assistant that has a test package, plus the
+  linter. All four checks below run from it.
+- `.venv-minimum`: the oldest supported release (`hacs.json`). Run the suite
+  in it too before a pull request; CI does.
+
+Run it again to rebuild them, for example to pick up a new test package.
+uv downloads its own Python, so an upgrade of the system's Python does not
+break the environments. The pure wire-decode tests run on any Python, with
+just `pytest` and `cryptography` installed.
 
 Home Assistant installs an integration's requirements under its own package
-constraints, so a real install gets the grpcio and protobuf that Home
-Assistant version pins, not the newest. CI re-installs them that way before
-the tests (the "Use the library versions this Home Assistant installs" step in
-the workflow); do the same locally when a result depends on those versions.
+constraints, so a real install gets the library versions that Home Assistant
+release pins, not the newest. The script installs everything that way, and
+CI installs through the same script (`tools/test_env.sh install`), so the
+local environments and CI's hold the same packages. The pin of the minimum
+release's test package is in the script.
 
 A test fails if Home Assistant logs that the integration uses a deprecated or
 incorrect API: the "Detected that custom integration 'bravia_tv_grpc' ..."
@@ -194,10 +201,12 @@ Tests live in `tests/` in two tiers:
   plugin they skip and the pure tests still run.
 
 ```sh
+source .venv-latest/bin/activate
 pytest tests/ -q          # run the suite
 ruff check .              # lint (matches CI)
 ruff format --check .     # formatting (matches CI)
 mypy                      # types (matches CI; configured in pyproject.toml)
+.venv-minimum/bin/pytest tests/ -q   # the suite on the oldest supported release
 ```
 
 CI (`.github/workflows/validate.yml`) runs, on every push and pull request:
@@ -205,8 +214,8 @@ CI (`.github/workflows/validate.yml`) runs, on every push and pull request:
 - Ruff, Hassfest (manifest, strings and services validation) and HACS
   validation;
 - the tests on the oldest supported and the newest testable Home Assistant,
-  each with the grpcio and protobuf that Home Assistant version installs,
-  with a coverage floor, and the type check;
+  each with the library versions that Home Assistant release installs, with
+  a coverage floor, and the type check;
 - an import of every module on the newest Home Assistant release;
 - a check that every commit uses a GitHub no-reply address.
 

@@ -8,8 +8,9 @@ aiohttp>=3.9.0
 
 # Unit tests (tests/). pytest + cryptography run the pure wire-decode tests on
 # any Python; pytest-homeassistant-custom-component pulls Home Assistant and
-# runs the config-flow/coordinator tests. Use Python 3.14 (HA 2026.3+ needs it);
-# CI also tests the minimum HA, see .github/workflows/validate.yml.
+# runs the config-flow/coordinator tests. Install through tools/test_env.sh
+# (locally and in CI): it puts everything under Home Assistant's package
+# constraints and holds the pin for the minimum Home Assistant.
 pytest>=8.0.0
 cryptography>=42.0.0
 pytest-homeassistant-custom-component

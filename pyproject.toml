@@ -17,7 +17,8 @@ filterwarnings = [
 
 [tool.mypy]
 # Run as `mypy` from the repository root, in an environment with Home
-# Assistant installed (requirements-dev.txt).
+# Assistant installed (tools/test_env.sh). Keep `python_version` in step
+# with .python-version.
 files = ["custom_components/bravia_tv_grpc"]
 # Generated protobuf code: not checked, and untyped to its importers (below).
 exclude = ['bravia_control_pb2(_grpc)?\.py$']

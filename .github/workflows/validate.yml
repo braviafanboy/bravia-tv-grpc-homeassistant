@@ -84,7 +84,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version-file: .python-version
           cache: pip
           # Keyed on its own requirements file (distinct from the tests job's
           # key, so the two jobs don't share — and clobber — one cache entry).
@@ -128,38 +128,28 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # The oldest supported HA (hacs.json "homeassistant", 2026.3.0).
-          # pytest-homeassistant-custom-component 0.13.317 is its first test
-          # package (it pins HA 2026.3.1). Raise this with hacs.json.
-          - ha: minimum
-            pin: pytest-homeassistant-custom-component==0.13.317
-          # The newest HA that has a test package. That trails the newest
-          # release by a few weeks; the "newest-ha" job below covers the gap.
-          - ha: latest
-            pin: ""
+        # The oldest supported HA, and the newest that has a test package
+        # (the "newest-ha" job below covers the releases after that one).
+        # tools/test_env.sh holds the pins and says how each is installed.
+        ha: [minimum, latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version-file: .python-version
           cache: pip
-          cache-dependency-path: requirements-dev.txt
-      # requirements-dev.txt carries the runtime deps (grpcio/protobuf, kept in
-      # step with manifest.json) plus pytest-homeassistant-custom-component,
-      # which pulls HA for the config-flow/coordinator tests.
-      - run: pip install -r requirements-dev.txt ${{ matrix.pin }}
-      # Home Assistant installs an integration's requirements under its own
-      # package constraints. Test with the grpcio and protobuf a real install
-      # of this HA version gets, not with whatever is newest on PyPI.
-      - name: Use the library versions this Home Assistant installs
-        run: |
-          constraints="$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).with_name("package_constraints.txt"))')"
-          python -c 'import json; print("\n".join(json.load(open("custom_components/bravia_tv_grpc/manifest.json"))["requirements"]))' > "$RUNNER_TEMP/requirements-manifest.txt"
-          pip install -c "$constraints" -r "$RUNNER_TEMP/requirements-manifest.txt"
-          pip list | grep -i -E '^(homeassistant|grpcio|protobuf|aiohttp) '
+          cache-dependency-path: |
+            requirements-dev.txt
+            tools/test_env.sh
+      # requirements-dev.txt (the test tools, with the test package that
+      # pulls Home Assistant) and the manifest's requirements, all under this
+      # Home Assistant's package constraints: the versions a real install of
+      # it gets, not whatever is newest on PyPI. The same script builds the
+      # local environments (docs/development.md).
+      - name: Install under this Home Assistant's package constraints
+        run: bash tools/test_env.sh install ${{ matrix.ha }}
       - run: >
           pytest tests/ -q --timeout=300
           --cov=custom_components/bravia_tv_grpc --cov-branch --cov-fail-under=70
@@ -180,13 +170,8 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
-      - run: pip install homeassistant
-      - name: Install the requirements as this Home Assistant would
-        run: |
-          constraints="$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).with_name("package_constraints.txt"))')"
-          python -c 'import json; print("\n".join(json.load(open("custom_components/bravia_tv_grpc/manifest.json"))["requirements"]))' > "$RUNNER_TEMP/requirements-manifest.txt"
-          pip install -c "$constraints" -r "$RUNNER_TEMP/requirements-manifest.txt"
-          pip list | grep -i -E '^(homeassistant|grpcio|protobuf|aiohttp) '
+          python-version-file: .python-version
+      - name: Install it and the requirements under its package constraints
+        run: bash tools/test_env.sh install newest
       - name: Import every module
         run: python tools/import_smoke.py
